@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genereer je PRO-afdelingshandtekening!</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --green:#00AA00; --red:#FF0000; --bg:#f5f5f3; --surface:#fff; --border:#e2e2de; --text:#1a1a1a; --muted:#888; --font:'DM Sans',system-ui,sans-serif; }
+    html,body { overflow-x:hidden; width:100%; }
+    body { font-family:var(--font); background:var(--bg); color:var(--text); min-height:100vh; }
+    header { padding:0 32px; height:60px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); background:#DDFFDD; }
+    .header-left { display:flex; align-items:center; gap:12px; }
+    header img { width:36px; height:36px; object-fit:contain; }
+    header h1 { font-size:15px; font-weight:700; color:var(--text); letter-spacing:-0.2px; }
+    .header-badge { font-size:11px; font-weight:500; background:var(--green); color:#fff; padding:3px 8px; text-decoration:none; }
+    main { max-width:960px; margin:32px auto; padding:0 24px; display:grid; grid-template-columns:360px 1fr; gap:20px; align-items:start; }
+    @media(max-width:780px){ main{grid-template-columns:1fr;margin:20px auto;padding:0 12px;width:100%;} header{padding:0 16px;} .card{padding:16px;} .preview-col{position:static;} #sig-output{overflow-x:auto;max-width:calc(100vw - 48px);} }
+    .card { background:var(--surface); border:none; padding:24px; }
+    .card-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:20px; }
+    .field { margin-bottom:16px; }
+    .field:last-child { margin-bottom:0; }
+    .field label { display:block; font-size:13px; font-weight:500; color:var(--text); margin-bottom:6px; }
+    .field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=url] { width:100%; height:38px; padding:0 12px; border:1px solid var(--border); border-radius:0; font-family:var(--font); font-size:14px; color:var(--text); background:#fff; transition:border-color 0.15s; outline:none; }
+    .field input:focus { border-color:var(--green); }
+    .field input::placeholder { color:#bbb; }
+    .radio-group { display:flex; flex-direction:column; gap:6px; }
+    .radio-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:14px; color:var(--text); cursor:pointer; padding:6px 8px; transition:background 0.12s; }
+    .radio-row:hover { background:#f0f0ee; }
+    .radio-row input[type=radio] { accent-color:var(--green); width:15px; height:15px; flex-shrink:0; cursor:pointer; }
+    .radio-row input[type=checkbox] { accent-color:var(--green); width:15px; height:15px; flex-shrink:0; cursor:pointer; }
+    .pronoun-sub { margin-top:8px; padding:12px; background:#f5f5f3; border:none; }
+    .anders-input { height:30px; padding:0 8px; border:1px solid var(--border); border-radius:0; font-family:var(--font); font-size:13px; color:var(--text); background:#fff; outline:none; }
+    .anders-input:focus { border-color:var(--green); }
+    .anders-input::placeholder { color:#bbb; }
+    .social-row { display:flex; align-items:center; gap:8px; padding:4px 0; }
+    .social-label { font-size:13px; font-weight:700; color:var(--text); width:28px; flex-shrink:0; }
+    .social-url { height:32px; padding:0 8px; border:1px solid var(--border); border-radius:0; font-family:var(--font); font-size:12px; color:var(--text); background:#fff; outline:none; flex:1; min-width:0; transition:border-color 0.15s,opacity 0.15s; }
+    .social-url:focus { border-color:var(--green); }
+    .social-url::placeholder { color:#bbb; }
+    .social-url:disabled { opacity:0.4; background:#f5f5f3; }
+    .theme-toggle { display:flex; gap:10px; }
+    .theme-btn { flex:1; height:40px; border:2px solid var(--border); border-radius:0; font-family:var(--font); font-size:13px; font-weight:700; cursor:pointer; transition:all 0.15s; background:#fff; color:var(--text); }
+    .theme-btn.active-green { border-color:var(--green); background:#e8f8e8; color:var(--green); }
+    .theme-btn.active-pink { border-color:#cc5588; background:#fff0f6; color:#cc5588; }
+    .theme-btn.active-classic { border-color:#555; background:#f5f5f3; color:#555; }
+    .preview-col { display:flex; flex-direction:column; gap:14px; position:sticky; top:76px; }
+    .preview-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+    .preview-box { background:#fff; border:none; overflow:hidden; }
+    .test-btn { display:inline-flex; align-items:center; justify-content:center; height:38px; background:#fff; color:#888; font-family:var(--font); font-size:13px; font-weight:500; border:1px solid var(--border); border-radius:0; cursor:pointer; width:100%; margin-bottom:8px; }
+    .test-btn:hover { background:#f5f5f3; }
+    .copy-btn { display:inline-flex; align-items:center; justify-content:center; height:42px; background:var(--green); color:#fff; font-family:var(--font); font-size:14px; font-weight:700; border:none; border-radius:0; cursor:pointer; transition:background 0.15s,transform 0.1s; width:100%; }
+    .copy-btn:hover { background:#009000; }
+    .copy-btn:active { transform:scale(0.98); }
+    .copy-btn.success { background:#555; }
+    .instructions { background:#e8f8e8; border-left:3px solid var(--green); padding:16px 20px; font-size:13px; color:#1a4d1a; line-height:1.7; }
+    .instructions strong { display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--green); margin-bottom:8px; }
+    .instructions ol { padding-left:18px; }
+    .instructions ol li { margin-bottom:3px; }
+    footer { text-align:center; padding:32px 24px; font-size:12px; color:var(--muted); border-top:1px solid var(--border); margin-top:40px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <img src="https://i.ibb.co/wrC8KZXG/image.png" alt="Progressief Nederland">
+    <h1>Genereer je PRO-afdelingshandtekening!</h1>
+  </div>
+  <a href="https://progressiefnederland.nl" class="header-badge">Progressief Nederland</a>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-title">Jouw gegevens</div>
+
+    <div class="field">
+      <label>Naam</label>
+      <input type="text" id="f-naam" placeholder="Voornaam Achternaam" oninput="update()">
+    </div>
+
+    <div class="field">
+      <label>PROnouns <span style="font-weight:400;color:#888;font-size:12px;">(optioneel)</span></label>
+      <div class="radio-group">
+        <label class="radio-row"><input type="radio" name="pronoun_toggle" value="nee" onchange="togglePronouns()" checked> nee, liever niet</label>
+        <label class="radio-row"><input type="radio" name="pronoun_toggle" value="ja" onchange="togglePronouns()"> ja, namelijk</label>
+      </div>
+      <div id="pronoun-options" style="display:none;margin-top:8px;">
+        <div class="pronoun-sub">
+          <div class="radio-group">
+            <label class="radio-row"><input type="radio" name="pronoun" value="zij/haar" onchange="update()"> zij/haar</label>
+            <label class="radio-row"><input type="radio" name="pronoun" value="hij/hem" onchange="update()"> hij/hem</label>
+            <label class="radio-row"><input type="radio" name="pronoun" value="die/diens" onchange="update()"> die/diens</label>
+            <label class="radio-row"><input type="radio" name="pronoun" value="anders" onchange="update()"> anders, namelijk <input type="text" class="anders-input" id="f-pronoun-anders" placeholder="hen/hun" oninput="update()" style="width:120px;max-width:35vw;margin-left:4px;"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Functie</label>
+      <input type="text" id="f-functie" placeholder="Raadslid, Voorzitter, Campagneleider, Vrijwilliger…" oninput="update()">
+    </div>
+
+    <div class="field">
+      <label>Afdeling</label>
+      <input type="text" id="f-afdeling" placeholder="" oninput="update()">
+      <div style="font-size:12px;color:#888;margin-top:5px;">Wordt weergegeven als: PRO <span id="afdeling-preview">…</span></div>
+    </div>
+
+    <div class="field">
+      <label>Telefoonnummer <span style="font-weight:400;color:#888;font-size:12px;">(optioneel)</span></label>
+      <input type="tel" id="f-tel" placeholder="+31 6 12 34 56 78" oninput="this.value=this.value.replace(/\s/g,'');update()">
+    </div>
+
+    <div class="field">
+      <label>E-mailadres <span style="font-weight:400;color:#888;font-size:12px;">(optioneel)</span></label>
+      <input type="email" id="f-email" placeholder="naam@progressiefnederland.nl" oninput="this.value=this.value.replace(/\s/g,'');update()">
+    </div>
+
+    <div class="field">
+      <label>Website <span style="font-weight:400;color:#888;font-size:12px;">(optioneel)</span></label>
+      <input type="text" id="f-website" placeholder="almelo.progressiefnederland.nl" oninput="update()">
+    </div>
+
+    <div class="field" style="margin-top:24px;padding-top:20px;border-top:1px solid #e2e2de;">
+      <label style="margin-bottom:10px;">Sociale media <span style="font-weight:400;color:#888;font-size:12px;">(optioneel)</span></label>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="social-row">
+          <input type="checkbox" id="s-ig" onchange="toggleSocial('ig');update()">
+          <span class="social-label">IG</span>
+          <input type="url" class="social-url" id="s-ig-url" placeholder="instagram.com/jouw-afdeling" oninput="update()" disabled>
+        </div>
+        <div class="social-row">
+          <input type="checkbox" id="s-fb" onchange="toggleSocial('fb');update()">
+          <span class="social-label">FB</span>
+          <input type="url" class="social-url" id="s-fb-url" placeholder="facebook.com/jouw-afdeling" oninput="update()" disabled>
+        </div>
+        <div class="social-row">
+          <input type="checkbox" id="s-li" onchange="toggleSocial('li');update()">
+          <span class="social-label">LI</span>
+          <input type="url" class="social-url" id="s-li-url" placeholder="linkedin.com/company/jouw-afdeling" oninput="update()" disabled>
+        </div>
+        <div class="social-row">
+          <input type="checkbox" id="s-bs" onchange="toggleSocial('bs');update()">
+          <span class="social-label">BS</span>
+          <input type="url" class="social-url" id="s-bs-url" placeholder="bsky.app/profile/jouw-afdeling" oninput="update()" disabled>
+        </div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:24px;padding-top:20px;border-top:1px solid #e2e2de;">
+      <label style="margin-bottom:10px;">Kleur — jij kiest!</label>
+      <div class="theme-toggle" style="flex-wrap:wrap;gap:8px;">
+        <button class="theme-btn active-classic" id="btn-classic-green" onclick="setTheme('classic-green')">Groen</button>
+        <button class="theme-btn" id="btn-classic-pink" onclick="setTheme('classic-pink')">Roze</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-col">
+    <div class="preview-label">Voorbeeld</div>
+    <div class="preview-box"><div id="sig-output"></div></div>
+    <button class="test-btn" onclick="fillTest()">Vul testgegevens in</button>
+    <button class="copy-btn" id="copy-btn" onclick="copySignature()">Handtekening kopiëren</button>
+    <div class="instructions">
+      <strong>Hoe instellen in Outlook</strong>
+      <ol>
+        <li>Klik op "Handtekening kopiëren"</li>
+        <li>Open Outlook &rarr; Instellingen (tandwieltje) &rarr; Account &rarr; Handtekeningen</li>
+        <li>Klik op + Handtekening toevoegen</li>
+        <li>Klik in het tekstvak en plak (Ctrl+V)</li>
+        <li>Sla op en klaar!</li>
+      </ol>
+    </div>
+  </div>
+</main>
+
+<footer>Progressief Nederland &mdash; afdelingshandtekening generator</footer>
+
+<script>
+var AFDELINGEN = ['Amsterdam Centrum','Aalsmeer','Aalten','Achtkarspelen','Albrandswaard','Alkmaar','Almelo','Almere','Alphen aan den Rijn','Altena','Ameland, Schiermonnikoog','Amersfoort, Bunschoten','Amerstreek','Amstelveen','Amsterdam','Apeldoorn','Arnhem','Assen','Asten, Someren','Baarn','Barendrecht','Baronie van Breda','Beekdaelen','Beesel','Berg en Dal','Bergen','Berkelland','Beuningen, Druten, West-Maas en Waal','Beverwijk - Wijk aan Zee','Bodegraven-Reeuwijk','Bollenstreek','Bommelerwaard','Borger-Odoorn','Borne','Boxtel','Brabantse Wal','Bronckhorst','Brummen','Brunssum','Bunnik','Buren','Capelle aan den IJssel','Castricum','Coevorden','Culemborg','Dalfsen','Dantumadiel','De Bevelanden','De Bilt','De Fryske Marren','De Kempen','De Liemers','De Ronde Venen','De Wolden','Delft, Midden-Delfland','Den Bosch','Den Haag','Den Helder','Deurne','Deventer','Diemen','Dijk en Waard','Doetinchem','Drechtsteden','Dronten','Edam-Volendam','Ede','Eemsdelta','Eindhoven','Elburg','Emmen','Enschede, Haaksbergen','Epe-Heerde','Etten-Leur','Geldrop-Mierlo','Gemert-Bakel','Gilze en Rijen','Goeree-Overflakkee','Goirle en Riel','Gooise Meren','Gorinchem, Molenlanden','Gouda, Waddinxveen, Krimpenerwaard','Groningen','Groote Heide','Haarlem','Haarlemmermeer','Hardenberg','Harderwijk-Ermelo','Harlingen','Hattem','HBEL','Heemskerk','Heerenveen','Heerlen, Landgraaf','Heiloo','Helmond','Hengelo','Het Hogeland','Heumen','Heusden','Heuvelland','Hilversum','Hoeksche Waard','Hof van Twente','Hollands Kroon','Hoogeveen','Houten','IJsselstein','Kampen','Katwijk','Kerkrade','Kop van Noord-Limburg','Krimpen aan den IJssel','Laarbeek','Land van Cuijk','Landsmeer','Lansingerland','Leeuwarden','Leiden','Leiderdorp','Leidschendam-Voorburg','Lelystad','Leusden','Lingewaard','Lochem','Lopikerwaard','Maashorst','Maassluis','Maastricht','Meierijstad','Meppel','Midden-Drenthe','Midden-Groningen','Moerdijk','Montferland','Neder-Betuwe','Neunen, Gerwen en Nederwetten','Nieuwegein','Nieuwkoop','Nijmegen','Nissewaard','Noardeast-Fryslân','Noordenveld','Noordoost Twente','Noordoostpolder, Urk','Noordwijk','Nunspeet','Oegstgeest','Oldambt','Oldebroek','Olst-Wijhe','Ommen','Oost Gelre','Ooststellingwerf','Opsterland','Oss-Bernheze','Oude IJsselstreek','Ouder-Amstel','Overbetuwe','Pekela','Pijnacker-Nootdorp','Purmerend','Raalte','Renkum','Rheden, Rozendaal','Rhenen','Ridderkerk','Rijswijk','Roermond, Roerdalen, Maasgouw en Leudal','Roosendaal, Halderberge','Rotterdam','Rucphen','Schagen','Schiedam','Schouwen-Duiveland & Tholen','Simpelveld/Voerendaal','Sint-Michielsgestel','Smallingerland','Soest-Soesterberg','Son en Breugel','Stadskanaal','Staphorst','Steenwijkerland','Stichtse Vecht','Súdwest-Fryslân','Terschelling','Texel','Tiel','Tilburg','Tynaarlo','Tytsjerksteradiel','Uitgeest','Uithoorn-De Kwakel','Utrecht','Utrechtse Heuvelrug','Veendam','Veenendaal','Veldhoven en Waalre','Velsen','Venlo','Venray','Vijfheerenlanden','Vlaardingen','Vlieland','Voorne aan Zee','Voorschoten','Voorst','Vught','Waadhoeke','Waalwijk','Wageningen','Walcheren','Wassenaar','Waterland','Weert en omstreken','West Betuwe','West Twente','Westelijke Mijnstreek/Echt-Susteren','Westerkwartier','Westerveld','Westerwolde','Westfriesland','Westland','Weststellingwerf','West-Veluwe','Wijchen','Wijk bij Duurstede','Winterswijk','Woerden','Woudenberg','Zaanstreek','Zeeuws Vlaanderen','Zeewolde','Zeist','Zoetermeer','Zuid-Kennemerland','Zuidplas','Zutphen-Warnsveld','Zwartewaterland','Zwolle'];
+var voorbeeldAfdeling = AFDELINGEN[Math.floor(Math.random() * AFDELINGEN.length)];
+document.getElementById('f-afdeling').placeholder = voorbeeldAfdeling;
+document.getElementById('afdeling-preview').textContent = voorbeeldAfdeling;
+
+var currentTheme = 'classic-green';
+
+function setTheme(t) {
+  currentTheme = t;
+  document.getElementById('btn-classic-green').className = 'theme-btn' + (t==='classic-green' ? ' active-classic' : '');
+  document.getElementById('btn-classic-pink').className  = 'theme-btn' + (t==='classic-pink'  ? ' active-classic' : '');
+  update();
+}
+
+function getVal(id) { return (document.getElementById(id)||{}).value||''; }
+function getRadio(name) { var el=document.querySelector('input[name="'+name+'"]:checked'); return el?el.value:''; }
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function togglePronouns() {
+  var t=getRadio('pronoun_toggle');
+  document.getElementById('pronoun-options').style.display = t==='ja' ? '' : 'none';
+  if(t==='nee') document.querySelectorAll('input[name="pronoun"]').forEach(function(e){e.checked=false;});
+  update();
+}
+
+function toggleSocial(platform) {
+  var checked = document.getElementById('s-'+platform).checked;
+  document.getElementById('s-'+platform+'-url').disabled = !checked;
+}
+
+function fillTest() {
+  document.getElementById('f-naam').value = 'Rosa Progressief';
+  document.getElementById('f-functie').value = 'Raadslid';
+  document.getElementById('f-afdeling').value = 'Amsterdam';
+  document.getElementById('f-tel').value = '+31612345678';
+  document.getElementById('f-email').value = 'rosa@progressiefnederland.nl';
+  document.getElementById('f-website').value = 'amsterdam.progressiefnederland.nl';
+  document.querySelector('input[name="pronoun_toggle"][value="ja"]').checked = true;
+  togglePronouns();
+  document.querySelector('input[name="pronoun"][value="zij/haar"]').checked = true;
+  document.getElementById('s-ig').checked = true;
+  document.getElementById('s-ig-url').value = 'instagram.com/pro.amsterdam';
+  toggleSocial('ig');
+  update();
+}
+
+function getSocials() {
+  return {
+    ig:  { on: document.getElementById('s-ig').checked,  url: getVal('s-ig-url')  },
+    fb:  { on: document.getElementById('s-fb').checked,  url: getVal('s-fb-url')  },
+    li:  { on: document.getElementById('s-li').checked,  url: getVal('s-li-url')  },
+    bs:  { on: document.getElementById('s-bs').checked,  url: getVal('s-bs-url')  },
+  };
+}
+
+function buildSig(naam, pronoun, functie, afdeling, tel, email, website, socials, theme) {
+  var bg = theme === 'classic-pink' ? '#FFDDEE' : '#DDFFDD';
+
+  var pronounRow = pronoun
+    ? '<tr><td style="padding-bottom:2px;font-size:11px;color:#555555;font-style:italic;font-family:Arial,sans-serif;line-height:1.3;mso-line-height-rule:exactly;">'+esc(pronoun)+'</td></tr>'
+    : '';
+  var afdelingRow = afdeling
+    ? '<tr><td style="font-size:11px;font-weight:bold;color:#111111;font-family:Arial,sans-serif;line-height:1.3;mso-line-height-rule:exactly;">PRO '+esc(afdeling)+'</td></tr>'
+    : '';
+  var spacerRow = (tel||email)
+    ? '<tr><td style="height:10px;line-height:10px;font-size:1px;mso-line-height-rule:exactly;">&nbsp;</td></tr>'
+    : '';
+  var telRow = tel
+    ? '<tr><td style="padding-bottom:2px;"><a href="tel:'+esc(tel)+'" style="font-size:11px;font-weight:bold;color:#111111;font-family:Arial,sans-serif;text-decoration:underline;line-height:1.3;mso-line-height-rule:exactly;">'+esc(tel)+'</a></td></tr>'
+    : '';
+  var emailRow = email
+    ? '<tr><td><a href="mailto:'+esc(email)+'" style="font-size:11px;font-weight:bold;color:#111111;font-family:Arial,sans-serif;text-decoration:underline;line-height:1.3;mso-line-height-rule:exactly;">'+esc(email)+'</a></td></tr>'
+    : '';
+
+  var socialLinks = '';
+  var linkStyle = 'color:#111111;font-weight:bold;text-decoration:none;font-family:Arial,sans-serif;';
+  if (socials.ig.on && socials.ig.url) socialLinks += '<a href="'+esc(ensureHttps(socials.ig.url))+'" style="'+linkStyle+'">IG</a>&nbsp;&nbsp;';
+  if (socials.fb.on && socials.fb.url) socialLinks += '<a href="'+esc(ensureHttps(socials.fb.url))+'" style="'+linkStyle+'">FB</a>&nbsp;&nbsp;';
+  if (socials.li.on && socials.li.url) socialLinks += '<a href="'+esc(ensureHttps(socials.li.url))+'" style="'+linkStyle+'">LI</a>&nbsp;&nbsp;';
+  if (socials.bs.on && socials.bs.url) socialLinks += '<a href="'+esc(ensureHttps(socials.bs.url))+'" style="'+linkStyle+'">BS</a>&nbsp;&nbsp;';
+  if (website) socialLinks += '<a href="'+esc(ensureHttps(website))+'" style="'+linkStyle+'">'+esc(website)+'</a>';
+
+  var socialRow = socialLinks
+    ? '<tr><td bgcolor="'+bg+'" style="padding:0 12px 14px 14px;vertical-align:top;background-color:'+bg+';"><p style="margin:0;font-size:11px;font-family:Arial,sans-serif;line-height:1.8;mso-line-height-rule:exactly;">'+socialLinks+'</p></td></tr>'
+    : '';
+
+  return (
+    '<table cellpadding="0" cellspacing="0" border="0" data-ogsc style="max-width:420px;width:100%;background-color:'+bg+';">' +
+    '<tr>' +
+    '<td bgcolor="'+bg+'" style="padding:14px 12px 8px 14px;vertical-align:top;background-color:'+bg+';">' +
+      '<table cellpadding="0" cellspacing="0" border="0"><tbody>' +
+        '<tr><td style="padding-bottom:2px;font-size:18px;font-weight:900;color:#111111;font-family:Arial,sans-serif;letter-spacing:-0.3px;line-height:1.1;mso-line-height-rule:exactly;">'+esc(naam)+'</td></tr>' +
+        pronounRow +
+        '<tr><td style="padding-bottom:1px;font-size:11px;font-weight:bold;color:#FF0000;font-family:Arial,sans-serif;line-height:1.3;mso-line-height-rule:exactly;">'+esc(functie)+'</td></tr>' +
+        afdelingRow +
+        spacerRow +
+        telRow +
+        emailRow +
+      '</tbody></table>' +
+    '</td>' +
+    '<td bgcolor="'+bg+'" style="padding:14px 14px 8px 0;vertical-align:top;width:100px;text-align:right;background-color:'+bg+';">' +
+      '<img src="https://groenlinkspvda.nl/wp-content/uploads/2026/04/roos-handtekening.png" width="90" height="90" style="display:block;margin-left:auto;width:90px;height:90px;object-fit:contain;" alt="Progressief Nederland">' +
+    '</td>' +
+    '</tr>' +
+    socialRow +
+    '</table>'
+  );
+}
+
+function ensureHttps(url) {
+  if (!url) return url;
+  if (url.match(/^https?:\/\//)) return url;
+  return 'https://' + url;
+}
+
+function update() {
+  var naam     = getVal('f-naam')     || 'Voornaam Achternaam';
+  var functie  = getVal('f-functie')  || 'Jouw functie';
+  var afdeling = getVal('f-afdeling');
+  document.getElementById('afdeling-preview').textContent = afdeling || voorbeeldAfdeling;
+  var tel      = getVal('f-tel');
+  var email    = getVal('f-email');
+  var website  = getVal('f-website');
+  var pronoun  = getRadio('pronoun_toggle')==='ja' ? getRadio('pronoun') : '';
+  if (pronoun==='anders') pronoun = getVal('f-pronoun-anders');
+  var socials  = getSocials();
+  document.getElementById('sig-output').innerHTML = buildSig(naam, pronoun, functie, afdeling, tel, email, website, socials, currentTheme);
+}
+
+function copySignature() {
+  var el = document.getElementById('sig-output');
+  var range = document.createRange();
+  range.selectNodeContents(el);
+  var sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch(e) {}
+  sel.removeAllRanges();
+  var btn = document.getElementById('copy-btn');
+  if (ok) {
+    btn.textContent = 'Gekopieerd!';
+    btn.classList.add('success');
+    setTimeout(function(){ btn.textContent='Handtekening kopiëren'; btn.classList.remove('success'); }, 2500);
+  } else {
+    btn.textContent = 'Selecteer handmatig en kopieer';
+    setTimeout(function(){ btn.textContent='Handtekening kopiëren'; }, 3000);
+  }
+}
+
+update();
+</script>
+</body>
+</html>
