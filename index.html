@@ -35,11 +35,7 @@
     .anders-input::placeholder { color:#bbb; }
     .theme-toggle { display:flex; gap:10px; }
     .theme-btn { flex:1; height:40px; border:2px solid var(--border); border-radius:0; font-family:var(--font); font-size:13px; font-weight:700; cursor:pointer; transition:all 0.15s; background:#fff; color:var(--text); }
-    .theme-btn.active-green { border-color:var(--green); background:#e8f8e8; color:var(--green); }
-    .theme-btn.active-pink { border-color:#cc5588; background:#fff0f6; color:#cc5588; }
     .theme-btn.active-classic { border-color:#555; background:#f5f5f3; color:#555; }
-    .theme-note { font-size:12px; color:var(--muted); margin-top:8px; display:none; }
-    .theme-note.visible { display:block; }
     .preview-col { display:flex; flex-direction:column; gap:14px; position:sticky; top:76px; }
     .preview-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
     .preview-box { background:#fff; border:none; overflow:hidden; }
@@ -154,6 +150,17 @@
         <li>Sla op en klaar!</li>
       </ol>
     </div>
+    <div class="instructions">
+      <strong>Hoe instellen in de webmail (SOGo)</strong>
+      <ol>
+        <li>Klik op "Handtekening kopiëren"</li>
+        <li>Open de webmail &rarr; Voorkeuren (tandwieltje) &rarr; E-mail</li>
+        <li>Zet bij het opstellen van berichten de opmaak op HTML</li>
+        <li>Open je identiteit en maak het vak Handtekening leeg</li>
+        <li>Klik in het vak en plak (Ctrl+V)</li>
+        <li>Sla op en stuur jezelf een testmail</li>
+      </ol>
+    </div>
   </div>
 </main>
 
@@ -161,6 +168,9 @@
 
 <script>
 var currentTheme = 'classic-green';
+
+// PNG van 180x180 (getoond op 90x90); geen SVG, Outlook en Gmail tonen dat niet.
+var LOGO_URL = 'https://groenlinkspvda.nl/wp-content/uploads/2026/04/roos-handtekening.png';
 
 function setTheme(t) {
   currentTheme = t;
@@ -192,104 +202,63 @@ function fillTest() {
   update();
 }
 
-// Knopstijlen
-var K = 'display:inline-block;background-color:#111111;color:#ffffff;font-size:10px;font-weight:bold;font-family:Arial,sans-serif;text-decoration:none;padding:5px 7px;white-space:nowrap;line-height:1;mso-line-height-rule:exactly;';
-var R = 'display:inline-block;background-color:#FF0000;color:#ffffff;font-size:10px;font-weight:bold;font-family:Arial,sans-serif;text-decoration:none;padding:5px 7px;white-space:nowrap;line-height:1;mso-line-height-rule:exactly;';
+// Bewust één platte tabel zonder <p>: SOGo (CKEditor 5) zet geneste tabellen in een
+// <figure> en tekst in <p>, die bij de ontvanger 40px marges krijgen.
+var F    = 'font-family:Arial,sans-serif;mso-line-height-rule:exactly;';
+var LINK = 'color:#111111;font-weight:bold;font-family:Arial,sans-serif;';
 
 function buildSig(naam, pronoun, functie, locatie, tel, email, theme, socials) {
-  var bg = (theme === 'pink' || theme === 'classic-pink') ? '#FFDDEE' : '#DDFFDD';
+  var bg = (theme === 'classic-pink') ? '#FFDDEE' : '#DDFFDD';
 
-  var pronounRow = pronoun
-    ? '<tr><td style="padding-bottom:2px;font-size:11px;color:#555555;font-style:italic;font-family:Arial,sans-serif;line-height:1.3;mso-line-height-rule:exactly;">'+esc(pronoun)+'</td></tr>'
-    : '';
-  var locatieRow = locatie
-    ? '<tr><td style="font-size:11px;font-weight:bold;color:#111111;font-family:Arial,sans-serif;line-height:1.3;mso-line-height-rule:exactly;">'+esc(locatie)+'</td></tr>'
-    : '';
-  var spacerRow = (tel||email)
-    ? '<tr><td style="height:10px;line-height:10px;font-size:1px;mso-line-height-rule:exactly;">&nbsp;</td></tr>'
-    : '';
-  var telRow = tel
-    ? '<tr><td style="padding-bottom:2px;"><a href="tel:'+esc(tel)+'" style="font-size:11px;font-weight:bold;color:#111111;font-family:Arial,sans-serif;text-decoration:underline;line-height:1.3;mso-line-height-rule:exactly;">'+esc(tel)+'</a></td></tr>'
-    : '';
-  var emailRow = email
-    ? '<tr><td><a href="mailto:'+esc(email)+'" style="font-size:11px;font-weight:bold;color:#111111;font-family:Arial,sans-serif;text-decoration:underline;line-height:1.3;mso-line-height-rule:exactly;">'+esc(email)+'</a></td></tr>'
-    : '';
-
-  var isClassic = (theme === 'classic-green' || theme === 'classic-pink');
-
-  if (isClassic) {
-    return (
-      '<table cellpadding="0" cellspacing="0" border="0" data-ogsc style="max-width:420px;width:100%;background-color:'+bg+';">' +
-      '<tr>' +
-      '<td bgcolor="'+bg+'" style="padding:14px 12px 8px 14px;vertical-align:top;background-color:'+bg+';">' +
-        '<table cellpadding="0" cellspacing="0" border="0"><tbody>' +
-          '<tr><td style="padding-bottom:2px;font-size:18px;font-weight:900;color:#111111;font-family:Arial,sans-serif;letter-spacing:-0.3px;line-height:1.1;mso-line-height-rule:exactly;">'+esc(naam)+'</td></tr>' +
-          pronounRow +
-          '<tr><td style="padding-bottom:1px;font-size:11px;font-weight:bold;color:#FF0000;font-family:Arial,sans-serif;line-height:1.3;mso-line-height-rule:exactly;">'+esc(functie)+'</td></tr>' +
-          locatieRow +
-          spacerRow +
-          telRow +
-          emailRow +
-        '</tbody></table>' +
-      '</td>' +
-      '<td bgcolor="'+bg+'" style="padding:14px 14px 8px 0;vertical-align:top;width:100px;text-align:right;background-color:'+bg+';">' +
-        '<img src="https://groenlinkspvda.nl/wp-content/uploads/2026/04/roos-handtekening.png" width="90" height="90" style="display:block;margin-left:auto;width:90px;height:90px;object-fit:contain;" alt="Progressief Nederland">' +
-      '</td>' +
-      '</tr>' +
-      '<tr>' +
-      '<td bgcolor="'+bg+'" style="padding:0 12px 14px 14px;vertical-align:top;background-color:'+bg+';">' +
-        '<p style="margin:0;font-size:11px;font-family:Arial,sans-serif;line-height:1.8;mso-line-height-rule:exactly;">' +
-          (socials.ig  ? '<a href="https://www.instagram.com/progressiefnederland/" style="color:#111111;font-weight:bold;text-decoration:none;font-family:Arial,sans-serif;">IG</a>&nbsp;&nbsp;' : '') +
-          (socials.fb  ? '<a href="https://www.facebook.com/profile.php?id=61587785774895" style="color:#111111;font-weight:bold;text-decoration:none;font-family:Arial,sans-serif;">FB</a>&nbsp;&nbsp;' : '') +
-          (socials.li  ? '<a href="https://www.linkedin.com/company/progressief-nederland/" style="color:#111111;font-weight:bold;text-decoration:none;font-family:Arial,sans-serif;">LI</a>&nbsp;&nbsp;' : '') +
-          (socials.bs  ? '<a href="https://bsky.app/profile/progressiefned.bsky.social" style="color:#111111;font-weight:bold;text-decoration:none;font-family:Arial,sans-serif;">BS</a>&nbsp;&nbsp;&nbsp;' : '') +
-          (socials.web ? '<a href="https://progressiefnederland.nl" style="color:#111111;font-weight:bold;text-decoration:none;font-family:Arial,sans-serif;">progressiefnederland.nl</a>' : '') +
-        '</p>' +
-      '</td>' +
-      '<td bgcolor="'+bg+'" style="padding:0 14px 14px 0;vertical-align:top;text-align:right;width:100px;background-color:'+bg+';">' +
-        '<a href="https://progressiefnederland.nl/#inschrijven" style="font-size:11px;font-weight:bold;color:#FF0000;font-family:Arial,sans-serif;text-decoration:none;white-space:nowrap;">&raquo; Meld je aan voor updates</a>' +
-      '</td>' +
-      '</tr>' +
-      '</table>'
-    );
+  function td(pad, style, content, attrs) {
+    return '<td bgcolor="'+bg+'"'+(attrs||'')+' style="padding:'+pad+';background-color:'+bg+';'+style+'">'+content+'</td>';
   }
 
-  return (
-    '<table cellpadding="0" cellspacing="0" border="0" data-ogsc style="max-width:420px;width:100%;background-color:'+bg+';">' +
-    '<tr>' +
-    '<td bgcolor="'+bg+'" style="padding:14px 12px 8px 14px;vertical-align:top;background-color:'+bg+';">' +
-      '<table cellpadding="0" cellspacing="0" border="0"><tbody>' +
-        '<tr><td style="padding-bottom:2px;font-size:18px;font-weight:900;color:#111111;font-family:Arial,sans-serif;letter-spacing:-0.3px;line-height:1.1;mso-line-height-rule:exactly;">'+esc(naam)+'</td></tr>' +
-        pronounRow +
-        '<tr><td style="padding-bottom:1px;font-size:11px;font-weight:bold;color:#FF0000;font-family:Arial,sans-serif;line-height:1.3;mso-line-height-rule:exactly;">'+esc(functie)+'</td></tr>' +
-        locatieRow +
-        spacerRow +
-        telRow +
-        emailRow +
-      '</tbody></table>' +
-    '</td>' +
-    '<td bgcolor="'+bg+'" style="padding:14px 14px 8px 0;vertical-align:top;width:170px;text-align:right;background-color:'+bg+';">' +
-      '<img src="https://groenlinkspvda.nl/wp-content/uploads/2026/04/roos-handtekening.png" width="90" height="90" style="display:block;margin-left:auto;width:90px;height:90px;object-fit:contain;" alt="Progressief Nederland">' +
-    '</td>' +
-    '</tr>' +
-    '<tr>' +
-    '<td bgcolor="'+bg+'" style="padding:0 6px 14px 14px;vertical-align:top;background-color:'+bg+';">' +
-      '<table cellpadding="0" cellspacing="3" border="0" style="margin-left:-3px;font-size:0;"><tr>' +
-        (socials.ig  ? '<td bgcolor="#111111" style="background-color:#111111;font-size:0;"><a href="https://www.instagram.com/progressiefnederland/" style="'+K+'">IG</a></td>' : '') +
-        (socials.fb  ? '<td bgcolor="#111111" style="background-color:#111111;font-size:0;"><a href="https://www.facebook.com/profile.php?id=61587785774895" style="'+K+'">FB</a></td>' : '') +
-        (socials.li  ? '<td bgcolor="#111111" style="background-color:#111111;font-size:0;"><a href="https://www.linkedin.com/company/progressief-nederland/" style="'+K+'">LI</a></td>' : '') +
-        (socials.bs  ? '<td bgcolor="#111111" style="background-color:#111111;font-size:0;"><a href="https://bsky.app/profile/progressiefned.bsky.social" style="'+K+'">BS</a></td>' : '') +
-        (socials.web ? '<td bgcolor="#111111" style="background-color:#111111;font-size:0;"><a href="https://progressiefnederland.nl" style="'+K+'">progressiefnederland.nl</a></td>' : '') +
-      '</tr></table>' +
-    '</td>' +
-    '<td bgcolor="'+bg+'" style="padding:0 14px 14px 6px;vertical-align:top;text-align:right;width:170px;background-color:'+bg+';">' +
-      '<table cellpadding="0" cellspacing="3" border="0" style="margin-left:auto;font-size:0;"><tr>' +
-        '<td bgcolor="#FF0000" style="background-color:#FF0000;font-size:0;"><a href="https://progressiefnederland.nl/#inschrijven" style="'+R+'">Meld je aan voor updates</a></td>' +
-      '</tr></table>' +
-    '</td>' +
-    '</tr>' +
-    '</table>'
-  );
+  var rows = [];
+  rows.push({ pb:2, style:F+'font-size:18px;font-weight:bold;color:#111111;letter-spacing:-0.3px;line-height:1.1;', html:esc(naam) });
+  if (pronoun) rows.push({ pb:2, style:F+'font-size:11px;font-style:italic;color:#555555;line-height:1.3;', html:esc(pronoun) });
+  rows.push({ pb:1, style:F+'font-size:11px;font-weight:bold;color:#FF0000;line-height:1.3;', html:esc(functie) });
+  if (locatie) rows.push({ pb:0, style:F+'font-size:11px;font-weight:bold;color:#111111;line-height:1.3;', html:esc(locatie) });
+  if (tel || email) rows.push({ spacer:true });
+  if (tel) rows.push({ pb:2, style:F+'font-size:11px;line-height:1.3;white-space:nowrap;',
+    html:'<a href="tel:'+esc(tel)+'" style="'+LINK+'text-decoration:underline;">'+esc(tel)+'</a>' });
+  if (email) rows.push({ pb:0, style:F+'font-size:11px;line-height:1.3;white-space:nowrap;',
+    html:'<a href="mailto:'+esc(email)+'" style="'+LINK+'text-decoration:underline;">'+esc(email)+'</a>' });
+
+  var html = '<table cellpadding="0" cellspacing="0" border="0" width="420" bgcolor="'+bg+'" style="width:420px;max-width:420px;border-collapse:collapse;background-color:'+bg+';font-family:Arial,sans-serif;">';
+
+  rows.forEach(function(r, i) {
+    html += '<tr>';
+    if (r.spacer) {
+      html += td('0', 'height:10px;line-height:10px;font-size:1px;mso-line-height-rule:exactly;', '&nbsp;');
+    } else {
+      html += td((i===0 ? 14 : 0)+'px 12px '+r.pb+'px 14px', r.style, r.html);
+    }
+    if (i === 0) {
+      html += td('14px 14px 0 0', 'width:90px;vertical-align:top;text-align:right;',
+        '<img src="'+LOGO_URL+'" width="90" height="90" alt="Progressief Nederland" style="display:block;width:90px;height:90px;border:0;margin:0 0 0 auto;">',
+        ' rowspan="'+rows.length+'" width="104" valign="top" align="right"');
+    }
+    html += '</tr>';
+  });
+
+  var links = [];
+  if (socials.ig) links.push('<a href="https://www.instagram.com/progressiefnederland/" style="'+LINK+'text-decoration:none;">IG</a>');
+  if (socials.fb) links.push('<a href="https://www.facebook.com/profile.php?id=61587785774895" style="'+LINK+'text-decoration:none;">FB</a>');
+  if (socials.li) links.push('<a href="https://www.linkedin.com/company/progressief-nederland/" style="'+LINK+'text-decoration:none;">LI</a>');
+  if (socials.bs) links.push('<a href="https://bsky.app/profile/progressiefned.bsky.social" style="'+LINK+'text-decoration:none;">BS</a>');
+  var socialHtml = links.join('&nbsp;&nbsp;');
+  if (socials.web) socialHtml += (links.length ? '&nbsp;&nbsp;&nbsp;' : '') + '<a href="https://progressiefnederland.nl" style="'+LINK+'text-decoration:none;">progressiefnederland.nl</a>';
+  if (!socialHtml) socialHtml = '&nbsp;';
+
+  html += '<tr>' +
+    td('8px 12px 14px 14px', F+'font-size:11px;line-height:1.3;', socialHtml) +
+    td('8px 14px 14px 0', F+'font-size:11px;line-height:1.3;text-align:right;white-space:nowrap;',
+      '<a href="https://progressiefnederland.nl/#inschrijven" style="color:#FF0000;font-weight:bold;font-family:Arial,sans-serif;text-decoration:none;">&raquo; Meld je aan voor updates</a>',
+      ' align="right"') +
+    '</tr></table>';
+
+  return html;
 }
 
 function update() {
