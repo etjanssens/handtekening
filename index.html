@@ -227,16 +227,18 @@ function buildSig(naam, pronoun, functie, locatie, tel, email, theme, socials) {
 
   var html = '<table cellpadding="0" cellspacing="0" border="0" width="420" bgcolor="'+bg+'" style="width:420px;max-width:420px;border-collapse:collapse;background-color:'+bg+';font-family:Arial,sans-serif;">';
 
+  // Drie kolommen (250 + 66 + 104): boven beslaat de tekst de eerste twee, onder krijgt
+  // de aanmeldlink de laatste twee (170px) zodat hij op één regel past en het logo niet knijpt.
   rows.forEach(function(r, i) {
     html += '<tr>';
     if (r.spacer) {
-      html += td('0', 'height:10px;line-height:10px;font-size:1px;mso-line-height-rule:exactly;', '&nbsp;');
+      html += td('0', 'height:10px;line-height:10px;font-size:1px;mso-line-height-rule:exactly;', '&nbsp;', ' colspan="2" width="316"');
     } else {
-      html += td((i===0 ? 14 : 0)+'px 12px '+r.pb+'px 14px', r.style, r.html);
+      html += td((i===0 ? 14 : 0)+'px 12px '+r.pb+'px 14px', r.style, r.html, ' colspan="2" width="316"');
     }
     if (i === 0) {
       html += td('14px 14px 0 0', 'width:90px;vertical-align:top;text-align:right;',
-        '<img src="'+LOGO_URL+'" width="90" height="90" alt="Progressief Nederland" style="display:block;width:90px;height:90px;border:0;margin:0 0 0 auto;">',
+        '<img src="'+LOGO_URL+'" width="90" height="90" alt="Progressief Nederland" style="display:block;width:90px;height:90px;min-width:90px;max-width:90px;border:0;margin:0 0 0 auto;">',
         ' rowspan="'+rows.length+'" width="104" valign="top" align="right"');
     }
     html += '</tr>';
@@ -252,10 +254,10 @@ function buildSig(naam, pronoun, functie, locatie, tel, email, theme, socials) {
   if (!socialHtml) socialHtml = '&nbsp;';
 
   html += '<tr>' +
-    td('8px 12px 14px 14px', F+'font-size:11px;line-height:1.3;', socialHtml) +
-    td('8px 14px 14px 0', F+'font-size:11px;line-height:1.3;text-align:right;white-space:nowrap;',
-      '<a href="https://progressiefnederland.nl/#inschrijven" style="color:#FF0000;font-weight:bold;font-family:Arial,sans-serif;text-decoration:none;">&raquo; Meld je aan voor updates</a>',
-      ' align="right"') +
+    td('8px 12px 14px 14px', F+'font-size:11px;line-height:1.3;width:224px;', socialHtml, ' width="250"') +
+    td('8px 14px 14px 0', F+'font-size:11px;line-height:1.3;text-align:right;white-space:nowrap;width:156px;',
+      '<a href="https://progressiefnederland.nl/#inschrijven" style="color:#FF0000;font-weight:bold;font-family:Arial,sans-serif;text-decoration:none;white-space:nowrap;">&raquo;&nbsp;Meld&nbsp;je&nbsp;aan&nbsp;voor&nbsp;updates</a>',
+      ' colspan="2" width="170" align="right"') +
     '</tr></table>';
 
   return html;
