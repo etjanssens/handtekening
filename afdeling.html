@@ -174,6 +174,17 @@
         <li>Sla op en klaar!</li>
       </ol>
     </div>
+    <div class="instructions">
+      <strong>Hoe instellen in de webmail (SOGo)</strong>
+      <ol>
+        <li>Klik op "Handtekening kopiëren"</li>
+        <li>Open de webmail &rarr; Voorkeuren (tandwieltje) &rarr; E-mail</li>
+        <li>Zet bij het opstellen van berichten de opmaak op HTML</li>
+        <li>Open je identiteit en maak het vak Handtekening leeg</li>
+        <li>Klik in het vak en plak (Ctrl+V)</li>
+        <li>Sla op en stuur jezelf een testmail</li>
+      </ol>
+    </div>
   </div>
 </main>
 
@@ -186,6 +197,9 @@ document.getElementById('f-afdeling').placeholder = voorbeeldAfdeling;
 document.getElementById('afdeling-preview').textContent = voorbeeldAfdeling;
 
 var currentTheme = 'classic-green';
+
+// PNG van 180x180 (getoond op 90x90); geen SVG, Outlook en Gmail tonen dat niet.
+var LOGO_URL = 'https://progressiefnederland.nl/wp-content/uploads/2026/12/roos-handtekening.png';
 
 function setTheme(t) {
   currentTheme = t;
@@ -235,58 +249,63 @@ function getSocials() {
   };
 }
 
+// Bewust één platte tabel zonder <p>: SOGo (CKEditor 5) zet geneste tabellen in een
+// <figure> en tekst in <p>, die bij de ontvanger 40px marges krijgen.
+var F    = 'font-family:Arial,sans-serif;mso-line-height-rule:exactly;';
+var LINK = 'color:#111111;font-weight:bold;font-family:Arial,sans-serif;';
+
 function buildSig(naam, pronoun, functie, afdeling, tel, email, website, socials, theme) {
   var bg = theme === 'classic-pink' ? '#FFDDEE' : '#DDFFDD';
 
-  var pronounRow = pronoun
-    ? '<tr><td style="padding-bottom:2px;font-size:11px;color:#555555;font-style:italic;font-family:Arial,sans-serif;line-height:1.3;mso-line-height-rule:exactly;">'+esc(pronoun)+'</td></tr>'
-    : '';
-  var afdelingRow = afdeling
-    ? '<tr><td style="font-size:11px;font-weight:bold;color:#111111;font-family:Arial,sans-serif;line-height:1.3;mso-line-height-rule:exactly;">PRO '+esc(afdeling)+'</td></tr>'
-    : '';
-  var spacerRow = (tel||email)
-    ? '<tr><td style="height:10px;line-height:10px;font-size:1px;mso-line-height-rule:exactly;">&nbsp;</td></tr>'
-    : '';
-  var telRow = tel
-    ? '<tr><td style="padding-bottom:2px;"><a href="tel:'+esc(tel)+'" style="font-size:11px;font-weight:bold;color:#111111;font-family:Arial,sans-serif;text-decoration:underline;line-height:1.3;mso-line-height-rule:exactly;">'+esc(tel)+'</a></td></tr>'
-    : '';
-  var emailRow = email
-    ? '<tr><td><a href="mailto:'+esc(email)+'" style="font-size:11px;font-weight:bold;color:#111111;font-family:Arial,sans-serif;text-decoration:underline;line-height:1.3;mso-line-height-rule:exactly;">'+esc(email)+'</a></td></tr>'
-    : '';
+  function td(pad, style, content, attrs) {
+    return '<td bgcolor="'+bg+'"'+(attrs||'')+' style="padding:'+pad+';background-color:'+bg+';'+style+'">'+content+'</td>';
+  }
 
-  var socialLinks = '';
-  var linkStyle = 'color:#111111;font-weight:bold;text-decoration:none;font-family:Arial,sans-serif;';
-  if (socials.ig.on && socials.ig.url) socialLinks += '<a href="'+esc(ensureHttps(socials.ig.url))+'" style="'+linkStyle+'">IG</a>&nbsp;&nbsp;';
-  if (socials.fb.on && socials.fb.url) socialLinks += '<a href="'+esc(ensureHttps(socials.fb.url))+'" style="'+linkStyle+'">FB</a>&nbsp;&nbsp;';
-  if (socials.li.on && socials.li.url) socialLinks += '<a href="'+esc(ensureHttps(socials.li.url))+'" style="'+linkStyle+'">LI</a>&nbsp;&nbsp;';
-  if (socials.bs.on && socials.bs.url) socialLinks += '<a href="'+esc(ensureHttps(socials.bs.url))+'" style="'+linkStyle+'">BS</a>&nbsp;&nbsp;';
-  if (website) socialLinks += '<a href="'+esc(ensureHttps(website))+'" style="'+linkStyle+'">'+esc(website)+'</a>';
+  var links = [];
+  if (socials.ig.on && socials.ig.url) links.push('<a href="'+esc(ensureHttps(socials.ig.url))+'" style="'+LINK+'text-decoration:none;">IG</a>');
+  if (socials.fb.on && socials.fb.url) links.push('<a href="'+esc(ensureHttps(socials.fb.url))+'" style="'+LINK+'text-decoration:none;">FB</a>');
+  if (socials.li.on && socials.li.url) links.push('<a href="'+esc(ensureHttps(socials.li.url))+'" style="'+LINK+'text-decoration:none;">LI</a>');
+  if (socials.bs.on && socials.bs.url) links.push('<a href="'+esc(ensureHttps(socials.bs.url))+'" style="'+LINK+'text-decoration:none;">BS</a>');
+  var socialHtml = links.join('&nbsp;&nbsp;');
+  if (website) socialHtml += (links.length ? '&nbsp;&nbsp;&nbsp;' : '') + '<a href="'+esc(ensureHttps(website))+'" style="'+LINK+'text-decoration:none;">'+esc(website)+'</a>';
 
-  var socialRow = socialLinks
-    ? '<tr><td bgcolor="'+bg+'" style="padding:0 12px 14px 14px;vertical-align:top;background-color:'+bg+';"><p style="margin:0;font-size:11px;font-family:Arial,sans-serif;line-height:1.8;mso-line-height-rule:exactly;">'+socialLinks+'</p></td></tr>'
-    : '';
+  var rows = [];
+  rows.push({ pb:2, style:F+'font-size:18px;font-weight:bold;color:#111111;letter-spacing:-0.3px;line-height:1.1;', html:esc(naam) });
+  if (pronoun) rows.push({ pb:2, style:F+'font-size:11px;font-style:italic;color:#555555;line-height:1.3;', html:esc(pronoun) });
+  rows.push({ pb:1, style:F+'font-size:11px;font-weight:bold;color:#FF0000;line-height:1.3;', html:esc(functie) });
+  if (afdeling) rows.push({ pb:0, style:F+'font-size:11px;font-weight:bold;color:#111111;line-height:1.3;', html:'PRO '+esc(afdeling) });
+  if (tel || email) rows.push({ spacer:true });
+  if (tel) rows.push({ pb:2, style:F+'font-size:11px;line-height:1.3;white-space:nowrap;',
+    html:'<a href="tel:'+esc(tel)+'" style="'+LINK+'text-decoration:underline;">'+esc(tel)+'</a>' });
+  if (email) rows.push({ pb:0, style:F+'font-size:11px;line-height:1.3;white-space:nowrap;',
+    html:'<a href="mailto:'+esc(email)+'" style="'+LINK+'text-decoration:underline;">'+esc(email)+'</a>' });
 
-  return (
-    '<table cellpadding="0" cellspacing="0" border="0" data-ogsc style="max-width:420px;width:100%;background-color:'+bg+';">' +
-    '<tr>' +
-    '<td bgcolor="'+bg+'" style="padding:14px 12px 8px 14px;vertical-align:top;background-color:'+bg+';">' +
-      '<table cellpadding="0" cellspacing="0" border="0"><tbody>' +
-        '<tr><td style="padding-bottom:2px;font-size:18px;font-weight:900;color:#111111;font-family:Arial,sans-serif;letter-spacing:-0.3px;line-height:1.1;mso-line-height-rule:exactly;">'+esc(naam)+'</td></tr>' +
-        pronounRow +
-        '<tr><td style="padding-bottom:1px;font-size:11px;font-weight:bold;color:#FF0000;font-family:Arial,sans-serif;line-height:1.3;mso-line-height-rule:exactly;">'+esc(functie)+'</td></tr>' +
-        afdelingRow +
-        spacerRow +
-        telRow +
-        emailRow +
-      '</tbody></table>' +
-    '</td>' +
-    '<td bgcolor="'+bg+'" style="padding:14px 14px 8px 0;vertical-align:top;width:100px;text-align:right;background-color:'+bg+';">' +
-      '<img src="https://progressiefnederland.nl/wp-content/uploads/2026/12/roos-handtekening.png" width="90" height="90" style="display:block;margin-left:auto;width:90px;height:90px;object-fit:contain;" alt="Progressief Nederland">' +
-    '</td>' +
-    '</tr>' +
-    socialRow +
-    '</table>'
-  );
+  // Zonder sociale-media-rij krijgt de onderste rij zelf de ondermarge.
+  var lastPb = socialHtml ? null : 14;
+
+  var html = '<table cellpadding="0" cellspacing="0" border="0" width="420" bgcolor="'+bg+'" style="width:420px;max-width:420px;border-collapse:collapse;background-color:'+bg+';font-family:Arial,sans-serif;">';
+
+  rows.forEach(function(r, i) {
+    var pb = (lastPb !== null && i === rows.length-1) ? lastPb : r.pb;
+    html += '<tr>';
+    if (r.spacer) {
+      html += td('0', 'height:10px;line-height:10px;font-size:1px;mso-line-height-rule:exactly;', '&nbsp;');
+    } else {
+      html += td((i===0 ? 14 : 0)+'px 12px '+pb+'px 14px', r.style, r.html);
+    }
+    if (i === 0) {
+      html += td('14px 14px '+(lastPb || 0)+'px 0', 'width:90px;vertical-align:top;text-align:right;',
+        '<img src="'+LOGO_URL+'" width="90" height="90" alt="Progressief Nederland" style="display:block;width:90px;height:90px;border:0;margin:0 0 0 auto;">',
+        ' rowspan="'+rows.length+'" width="104" valign="top" align="right"');
+    }
+    html += '</tr>';
+  });
+
+  if (socialHtml) {
+    html += '<tr>' + td('8px 14px 14px 14px', F+'font-size:11px;line-height:1.3;', socialHtml, ' colspan="2"') + '</tr>';
+  }
+
+  return html + '</table>';
 }
 
 function ensureHttps(url) {
